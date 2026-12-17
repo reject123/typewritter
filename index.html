@@ -5,18 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TypeWritter 文件管理器</title>
     <style>
-      html, body {
-        margin: 0;
-        height: 100%;
-        background: #1e1e1e;
-        color: #ddd;
-        font-family: Consolas, "Courier New", monospace;
-      }
-      #app {
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-      }
+        html, body {
+            margin: 0;
+            height: 100%;
+            color: #ddd;
+            font-family: Consolas, "Courier New", monospace;
+            background-color: #121210 !important;
+        }
+        #app {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            /* 固定信纸宽高比，和图片一致 */
+            aspect-ratio: 1620 / 1119;
+            /* 左右各 100px 外边距，上下按需 */
+            margin: 100px auto 0 auto;
+            /* 自适应：窗口缩小时跟着缩小；最大不超过原图尺寸，防止放大模糊 */
+            width: min(1620px, calc(100vw - 200px));
+            /* 高度交给 aspect-ratio 自动算出，不要写死 height */
+            height: auto;
+            background: url("/paper_bg.png") no-repeat center;
+            background-size: contain;
+        }
       #toolbar {
         display: flex;
         align-items: center;
@@ -82,11 +92,11 @@
 
   <body>
     <div id="app">
-      <div id="toolbar">
+      <!--<div id="toolbar">
         <span id="path"></span>
       </div>
       <ul id="list" tabindex="0"></ul>
-      <div id="terminal"></div>
+      <div id="terminal"></div>-->
     </div>
   </body>
 </html>

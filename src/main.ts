@@ -136,49 +136,49 @@ listEl.addEventListener("keydown", (e) => {
 
 let startupDir = "";
 startupDir = await invoke<string>("get_startup_dir");
-void render(startupDir);
+// void render(startupDir);
 
 
-const term = new Terminal({
-  fontFamily: "Consolas, monospace",
-  fontSize: 13,
-  theme: { background: "#191919", foreground: "#ddd" },
-  cursorBlink: true,
-  allowTransparency: true,
-});
+// const term = new Terminal({
+//  fontFamily: "Consolas, monospace",
+//  fontSize: 13,
+//  theme: { background: "#191919", foreground: "#ddd" },
+//  cursorBlink: true,
+//  allowTransparency: true,
+//});
 
-const fit = new FitAddon();
-term.loadAddon(fit);
-term.open(document.getElementById("terminal")!);
-term.attachCustomKeyEventHandler((e) => {
+//const fit = new FitAddon();
+//term.loadAddon(fit);
+//term.open(document.getElementById("terminal")!);
+//term.attachCustomKeyEventHandler((e) => {
   // 只处理纯 F1 按键
-  if (e.type === "keydown" && e.key === "F1" && !e.ctrlKey && !e.altKey && !e.shiftKey) {
+  //if (e.type === "keydown" && e.key === "F1" && !e.ctrlKey && !e.altKey && !e.shiftKey) {
     // 1. 显式阻止默认行为和事件冒泡
-    e.preventDefault();
-    e.stopPropagation();
+   // e.preventDefault();
+  //  e.stopPropagation();
 
     // 2. 将焦点切回文件列表
-    listEl.focus();
+  //  listEl.focus();
 
     // 3. 返回 false，告诉 xterm 不要处理这个按键
-    return false; 
-  }
+ //  return false; 
+ // }
   // 对于其他按键，返回 true，让 xterm 正常处理
-  return true;
-});
+ // return true;
+//});
 
-try {
-  term.loadAddon(new WebglAddon());
-} catch (e) {
-  console.warn("WebGL 不可用，回退默认渲染器", e);
-}
+//try {
+//  term.loadAddon(new WebglAddon());
+//} catch (e) {
+//  console.warn("WebGL 不可用，回退默认渲染器", e);
+//}
 
 async function fitTerminal() {
   fit.fit();
   await invoke("resize_pty", { rows: term.rows, cols: term.cols });
 }
 
-term.onData((data) => void invoke("write_to_pty", { data }));
+//term.onData((data) => void invoke("write_to_pty", { data }));
 
 async function initTerminal() {
   await listen<string>("pty-output", (ev) => term.write(ev.payload));
@@ -203,16 +203,16 @@ async function initTerminal() {
   listEl.focus();
 }
 
-window.addEventListener("resize", () => void fitTerminal());
-void initTerminal();
+//window.addEventListener("resize", () => void fitTerminal());
+//void initTerminal();
 
-window.addEventListener("keydown", (e) => {
-  if (e.key === "F1") {
-    e.preventDefault();
-    if (document.activeElement === listEl) {
-      term.focus();
-    } else {
-      listEl.focus();
-    }
-  }
-});
+//window.addEventListener("keydown", (e) => {
+//  if (e.key === "F1") {
+//    e.preventDefault();
+//    if (document.activeElement === listEl) {
+//      term.focus();
+//    } else {
+//      listEl.focus();
+ //   }
+//  }
+//});
