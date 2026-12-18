@@ -14,8 +14,9 @@
     "windows": [
       {
         "title": "typewritter-terminal",
-        "width": 1800,
-        "height": 1300
+        "width": 1620,
+        "height": 1300,
+        "maximized": true
       }
     ],
     "security": {

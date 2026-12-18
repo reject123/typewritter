@@ -5,27 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TypeWritter 文件管理器</title>
     <style>
-        html, body {
+        html {
             margin: 0;
             height: 100%;
             color: #ddd;
             font-family: Consolas, "Courier New", monospace;
             background-color: #121210 !important;
+            overflow: clip;
         }
         #app {
             display: flex;
             flex-direction: column;
             position: relative;
-            /* 固定信纸宽高比，和图片一致 */
-            aspect-ratio: 1620 / 1119;
-            /* 左右各 100px 外边距，上下按需 */
-            margin: 100px auto 0 auto;
-            /* 自适应：窗口缩小时跟着缩小；最大不超过原图尺寸，防止放大模糊 */
-            width: min(1620px, calc(100vw - 200px));
-            /* 高度交给 aspect-ratio 自动算出，不要写死 height */
-            height: auto;
-            background: url("/paper_bg.png") no-repeat center;
-            background-size: contain;
+            margin: 0 auto; /* 或保留 5px，则高度用 calc(100vh - 5px) */
+            width: 1602px;
+            height: 100vh;
+        }
+        .head {
+            height: 1100px; /* 改成你 top.png 的实际高度 */
+            background: url("/top.png") no-repeat center;
+        }
+
+        .body {
+            flex: 1; /* 吃掉剩余空间 */
+            background: url("/joint.png") repeat-y center top;
         }
       #toolbar {
         display: flex;
@@ -86,17 +89,49 @@
         color: #888;
         font-size: 12px;
       }
+        #cmdbar {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 1ch; /* 底边贴窗口底部 */
+            z-index: 10; /* 压在图片/背景之上 */
+            display: flex;
+            align-items: center;
+            background: transparent;
+        }
+
+        #prompt {
+            color: #000;
+            font-size: 1.4em; /* 1.4 倍当前字号，按需调 1.2 / 1.6 / 2em */
+            font-weight: bold; /* 可选：加粗更明显 */
+            line-height: 1;
+        }
+
+        #cmd {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #000;
+            font: inherit;
+        }
     </style>
     <script type="module" src="/src/main.ts" defer></script>
   </head>
 
   <body>
-    <div id="app">
-      <!--<div id="toolbar">
-        <span id="path"></span>
-      </div>
-      <ul id="list" tabindex="0"></ul>
-      <div id="terminal"></div>-->
+      <div id="app">
+          <!--<div id="toolbar">
+      <span id="path"></span>
     </div>
+    <ul id="list" tabindex="0"></ul>
+    <div id="terminal"></div>-->
+          <div class="head"></div>
+          <div class="body"></div>
+          <div id="cmdbar">
+              <span id="prompt">&gt;</span>
+              <input id="cmd" type="text" autocomplete="off" spellcheck="false" />
+          </div>
+      </div>
   </body>
 </html>
