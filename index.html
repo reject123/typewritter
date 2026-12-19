@@ -21,6 +21,12 @@
             width: 1602px;
             height: 100vh;
         }
+        #beneath {
+            position: relative;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
         .head {
             height: 1100px; /* 改成你 top.png 的实际高度 */
             background: url("/top.png") no-repeat center;
@@ -29,6 +35,33 @@
         .body {
             flex: 1; /* 吃掉剩余空间 */
             background: url("/joint.png") repeat-y center top;
+        }
+        /*#top {
+            position: absolute;
+            inset: 0;*/ /* 撑满父容器 #app */
+            /*background: url("/splitter.png") no-repeat center;
+            background-size: 90%;
+            z-index: 3;*/ /* 高于底层背景，低于 cmdbar 的 10 */
+            /*pointer-events: none;*/ /* 可选：让图片不挡住鼠标点击列表、输入框 */
+        /*}*/
+        #top {
+            position: absolute;
+            inset: 0;
+            top: 75px;
+            left: 0;
+            right: 0;
+            z-index: 3;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 80px; /* 两张图之间的间距，按需改 */
+        }
+        .splitter {
+            background: url("/splitter.png") no-repeat center;
+            background-size: 90%; /* 按你想要的缩放调整 */
+            height: 43px; /* 单张 splitter 的高度 */
+            background-color:yellow;
         }
       #toolbar {
         display: flex;
@@ -121,17 +154,38 @@
 
   <body>
       <div id="app">
-          <!--<div id="toolbar">
-      <span id="path"></span>
-    </div>
-    <ul id="list" tabindex="0"></ul>
-    <div id="terminal"></div>-->
-          <div class="head"></div>
-          <div class="body"></div>
-          <div id="cmdbar">
-              <span id="prompt">&gt;</span>
-              <input id="cmd" type="text" autocomplete="off" spellcheck="false" />
+          <div id="beneath">
+              <div class="head"></div>
+              <div class="body"></div>
+              <div id="cmdbar">
+                  <span id="prompt">&gt;</span>
+                  <input id="cmd" type="text" autocomplete="off" spellcheck="false" />
+              </div>
           </div>
+          <div id="top">
+              <div class="splitter"></div>
+              <div class="splitter"></div>
+              <div class="splitter"></div>
+              <div class="splitter"></div>
+              <div class="splitter"></div>
+              <div class="splitter"></div>
+              <div class="splitter"></div>
+              <div class="splitter"></div>
+              <div class="splitter"></div>
+              <div class="splitter"></div>
+              <div class="splitter"></div>
+          </div>
+
+
+          <!--<div class="save-row">-->
+          <!-- 存档条目内容 -->
+          <!--<div class="save-info">...</div>-->
+          <!-- 标尺 -->
+          <!--<div class="typewriter-ruler">
+            <div class="ruler-left"></div>
+            <div class="ruler-right"></div>
+        </div>
+    </div>-->
       </div>
   </body>
 </html>
