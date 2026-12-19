@@ -55,7 +55,7 @@
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
-            gap: 80px; /* 两张图之间的间距，按需改 */
+            /*gap: 80px;*/ /* 两张图之间的间距，按需改 */
         }
         .splitter {
             background: url("/splitter.png") no-repeat center;
@@ -122,6 +122,14 @@
         color: #888;
         font-size: 12px;
       }
+        .splitter-label {
+            height: 80px; /* 统一控制所有 label 的高度，就是两条分割线之间的距离 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            pointer-events: auto;
+        }
         #cmdbar {
             position: absolute;
             left: 0;
@@ -148,6 +156,10 @@
             color: #000;
             font: inherit;
         }
+        .splitter-label.selected {
+            background: #2a4a6a;
+            color: white;
+        }
     </style>
     <script type="module" src="/src/main.ts" defer></script>
   </head>
@@ -164,15 +176,25 @@
           </div>
           <div id="top">
               <div class="splitter"></div>
+              <div class="splitter-label">这里放文字1</div>
               <div class="splitter"></div>
+              <div class="splitter-label">这里放文字2</div>
               <div class="splitter"></div>
+              <div class="splitter-label">这里放文字3</div>
               <div class="splitter"></div>
+              <div class="splitter-label">这里放文字4</div>
               <div class="splitter"></div>
+              <div class="splitter-label">这里放文字5</div>
               <div class="splitter"></div>
+              <div class="splitter-label">这里放文字6</div>
               <div class="splitter"></div>
+              <div class="splitter-label">这里放文字7</div>
               <div class="splitter"></div>
+              <div class="splitter-label">这里放文字8</div>
               <div class="splitter"></div>
+              <div class="splitter-label">这里放文字9</div>
               <div class="splitter"></div>
+              <div class="splitter-label">这里放文字10</div>
               <div class="splitter"></div>
           </div>
 

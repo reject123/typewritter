@@ -86,6 +86,7 @@ fn get_startup_dir() -> Result<String, String> {
         // 去掉空白、去掉可能被包上的引号
         let cleaned = dir.trim().trim_matches('"').trim().to_string();
         if !cleaned.is_empty() {
+            println!("[get_startup_dir] 来自 TWR_CWD: {}", cleaned);
             return Ok(cleaned);
         }
     }
@@ -96,12 +97,14 @@ fn get_startup_dir() -> Result<String, String> {
         if args[i] == "--cwd" && i + 1 < args.len() {
             let cleaned = args[i + 1].trim().trim_matches('"').trim().to_string();
             if !cleaned.is_empty() {
+                println!("[get_startup_dir] 来自 --cwd 参数: {}", cleaned);
                 return Ok(cleaned);
             }
         }
     }
 
     // 回退
+    println!("[get_startup_dir] 回退到 current_dir");
     std::env::current_dir()
         .map(|p| p.to_string_lossy().to_string())
         .map_err(|e| e.to_string())

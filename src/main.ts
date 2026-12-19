@@ -11,17 +11,96 @@ interface EntryInfo {
   is_dir: boolean;
   size: number;
 }
-
 interface Listing {
   current: string;
   parent: string | null;
   entries: EntryInfo[];
 }
-
-const pathEl = document.getElementById("path")!;
-const listEl = document.getElementById("list")!;
-
+//const pathEl = document.getElementById("path")!;
+//const listEl = document.getElementById("list")!;
 let selectedIndex = 0;
+
+
+//let terminalReady = false;
+//let syncingFromTerminal = false;
+// 点击文件夹进入
+//listEl.addEventListener("click", (e) => {
+//  const li = (e.target as HTMLElement).closest("li");
+//  if (!li || !li.dataset.path) return;
+
+  // 同步选中索引
+//  const items = Array.from(listEl.querySelectorAll("li"));
+//  selectedIndex = items.indexOf(li as HTMLLIElement);
+//  updateSelection();
+
+//  if (li.dataset.dir !== "true") return;
+//  void render(li.dataset.path);
+//});
+
+//listEl.addEventListener("keydown", (e) => {
+//  const items = listEl.querySelectorAll("li");
+//  if (items.length === 0) return;
+
+//  if (e.key === "ArrowDown") {
+//    e.preventDefault();
+//    selectedIndex = Math.min(selectedIndex + 1, items.length - 1);
+//    updateSelection();
+//  } else if (e.key === "ArrowUp") {
+//    e.preventDefault();
+//    selectedIndex = Math.max(selectedIndex - 1, 0);
+//    updateSelection();
+//  } else if (e.key === "Home") {
+//    e.preventDefault();
+//    selectedIndex = 0;
+//    updateSelection();
+//  } else if (e.key === "End") {
+//    e.preventDefault();
+//    selectedIndex = items.length - 1;
+//    updateSelection();
+//  } else if (e.key === "Enter") {
+//    e.preventDefault();
+//    const li = items[selectedIndex] as HTMLElement;
+//    if (li?.dataset.dir === "true" && li.dataset.path) {
+//      void render(li.dataset.path);
+//    }
+//  } else if (e.key === "Escape") {
+//    e.preventDefault();
+//    if (currentParent) void render(currentParent);
+//  } else if (e.altKey && e.key === "ArrowUp") {
+//    e.preventDefault();
+//    if (currentParent) void render(currentParent);
+//  }
+//});
+
+let startupDir = "";
+let currentParent: string | null = null;
+let currentPath = "";
+console.log("test");
+try {
+  startupDir = await invoke<string>("get_startup_dir");
+  console.log("启动目录：", startupDir);
+} catch (err) {
+  console.error("获取启动目录失败：", err);
+}
+void render(startupDir);
+// 让第一项被选中
+renderSplitterLabels();
+
+
+function renderSplitterLabels() {
+  const labels = document.querySelectorAll<HTMLElement>(".splitter-label");
+  for (let i = 0; i < labels.length; i++) {
+    const dataIndex = viewOffset + i;
+    labels[i].textContent = allItems[dataIndex] ?? "";
+
+    // 高亮
+    if (i === selectedLabelIndex) {
+      labels[i].classList.add("selected");
+    } else {
+      labels[i].classList.remove("selected");
+    }
+  }
+}
 
 function updateSelection() {
   const items = listEl.querySelectorAll("li");
@@ -33,10 +112,6 @@ function updateSelection() {
   });
 }
 
-let currentParent: string | null = null;
-let currentPath = "";
-let terminalReady = false;
-let syncingFromTerminal = false;
 
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -55,88 +130,40 @@ function escapeHtml(s: string): string {
   }[c]!));
 }
 
+
 async function render(path?: string | null) {
   try {
     const listing = await invoke<Listing>("list_dir", { path: path ?? null });
     currentParent = listing.parent;
-    pathEl.textContent = listing.current;
     currentPath = listing.current;
-    listEl.innerHTML = "";
-    for (const entry of listing.entries) {
-      const li = document.createElement("li");
-      li.dataset.path = entry.path;
-      li.dataset.dir = String(entry.is_dir);
-      li.innerHTML = `
-        <span class="icon">${entry.is_dir ? "📁" : "📄"}</span>
-        <span class="name">${escapeHtml(entry.name)}</span>
-        <span class="size">${entry.is_dir ? "" : formatSize(entry.size)}</span>
-      `;
-      listEl.appendChild(li);
+    const labels = document.querySelectorAll<HTMLElement>(".splitter-label");
+    for (let i = 0; i < labels.length; i++) {
+      labels[i].textContent = listing.entries[i]?.name ?? "";
     }
-    selectedIndex = 0;
-    updateSelection();
-    if (terminalReady && !syncingFromTerminal) {
-      const escaped = listing.current.replace(/'/g, "''");
-      await invoke("write_to_pty", { data: `cd '${escaped}'\r` });
-    }
+    //pathEl.textContent = listing.current;
+    //listEl.innerHTML = "";
+    //for (const entry of listing.entries) {
+    //  const li = document.createElement("li");
+    //  li.dataset.path = entry.path;
+    //  li.dataset.dir = String(entry.is_dir);
+    //  li.innerHTML = `
+    //    <span class="icon">${entry.is_dir ? "📁" : "📄"}</span>
+    //    <span class="name">${escapeHtml(entry.name)}</span>
+    //    <span class="size">${entry.is_dir ? "" : formatSize(entry.size)}</span>
+    //  `;
+    //  listEl.appendChild(li);
+    //}
+    //selectedIndex = 0;
+    //updateSelection();
+    //if (terminalReady && !syncingFromTerminal) {
+    //  const escaped = listing.current.replace(/'/g, "''");
+    //  await invoke("write_to_pty", { data: `cd '${escaped}'\r` });
+    //}
   } catch (e) {
     console.error(`读取目录失败（请求路径: ${path ?? "(null)"}）:`, e);
     alert(`读取目录失败：${e}\n请求路径：${path ?? "(null)"}`);
   }
 }
-
-// 点击文件夹进入
-listEl.addEventListener("click", (e) => {
-  const li = (e.target as HTMLElement).closest("li");
-  if (!li || !li.dataset.path) return;
-
-  // 同步选中索引
-  const items = Array.from(listEl.querySelectorAll("li"));
-  selectedIndex = items.indexOf(li as HTMLLIElement);
-  updateSelection();
-
-  if (li.dataset.dir !== "true") return;
-  void render(li.dataset.path);
-});
-
-listEl.addEventListener("keydown", (e) => {
-  const items = listEl.querySelectorAll("li");
-  if (items.length === 0) return;
-
-  if (e.key === "ArrowDown") {
-    e.preventDefault();
-    selectedIndex = Math.min(selectedIndex + 1, items.length - 1);
-    updateSelection();
-  } else if (e.key === "ArrowUp") {
-    e.preventDefault();
-    selectedIndex = Math.max(selectedIndex - 1, 0);
-    updateSelection();
-  } else if (e.key === "Home") {
-    e.preventDefault();
-    selectedIndex = 0;
-    updateSelection();
-  } else if (e.key === "End") {
-    e.preventDefault();
-    selectedIndex = items.length - 1;
-    updateSelection();
-  } else if (e.key === "Enter") {
-    e.preventDefault();
-    const li = items[selectedIndex] as HTMLElement;
-    if (li?.dataset.dir === "true" && li.dataset.path) {
-      void render(li.dataset.path);
-    }
-  } else if (e.key === "Escape") {
-    e.preventDefault();
-    if (currentParent) void render(currentParent);
-  } else if (e.altKey && e.key === "ArrowUp") {
-    e.preventDefault();
-    if (currentParent) void render(currentParent);
-  }
-});
-
-let startupDir = "";
-startupDir = await invoke<string>("get_startup_dir");
-// void render(startupDir);
 
 
 // const term = new Terminal({
