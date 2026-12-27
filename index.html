@@ -47,7 +47,7 @@
         #top {
             position: absolute;
             inset: 0;
-            top: 75px;
+            top: 50px;
             left: 0;
             right: 0;
             z-index: 3;
@@ -55,13 +55,14 @@
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
+            background-color:saddlebrown
             /*gap: 80px;*/ /* 两张图之间的间距，按需改 */
         }
         .splitter {
             background: url("/splitter.png") no-repeat center;
             background-size: 90%; /* 按你想要的缩放调整 */
             height: 43px; /* 单张 splitter 的高度 */
-        /*    background-color:yellow;*/
+            background-color:yellow;
         }
       #toolbar {
         display: flex;
@@ -123,12 +124,13 @@
         font-size: 12px;
       }
         .splitter-label {
-            height: 80px; /* 统一控制所有 label 的高度，就是两条分割线之间的距离 */
+            height: 105px; /* 统一控制所有 label 的高度，就是两条分割线之间的距离 */
             display: flex;
             align-items: center;
             justify-content: center;
             color: #fff;
             pointer-events: auto;
+            background-color:green
         }
         #cmdbar {
             position: absolute;
@@ -160,12 +162,29 @@
             background: #2a4a6a;
             color: white;
         }
-        .test {
-            background: url("/left_gear_modify.png") no-repeat center;
+        /*.test_left {
+            background: url("/left_gear_modify_2.png") no-repeat center;
             width: 200px;
             height: 500px;
-            z-index: 10;
-            position: absolute; /* z-index 生效需要非 static */
+            position: relative;*/ /* z-index 生效需要非 static */
+        /*}
+        .test_right {
+            background: url("/right_gear_modify_2.png") no-repeat center;
+            width: 200px;
+            height: 500px;
+            position: relative;*/ /* z-index 生效需要非 static */
+        /*}*/
+        .gear-wrap {
+            position: absolute;
+            /* 在这里调齿轮整体位置：left 向右、top 向下 */
+            z-index: 4;
+        }
+        .test_gear_img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            transform: scale(1) translate(0px, 20px); /* 1.5倍放大，改成 2 就是两倍 */
+            transform-origin: center; /* 从中心放大 */
         }
     </style>
     <script type="module" src="/src/main.ts" defer></script>
@@ -175,12 +194,14 @@
       <div id="app">
           <div id="beneath">
               <div class="head"></div>
-              <div class="test"></div>
               <div class="body"></div>
               <div id="cmdbar">
                   <span id="prompt">&gt;</span>
                   <input id="cmd" type="text" autocomplete="off" spellcheck="false" />
               </div>
+          </div>
+          <div class="gear-wrap">
+              <img class="test_gear_img" src="/Chosen_gear.png" alt="">
           </div>
           <div id="top">
               <div class="splitter"></div>
@@ -200,22 +221,7 @@
               <div class="splitter"></div>
               <div class="splitter-label">这里放文字8</div>
               <div class="splitter"></div>
-              <div class="splitter-label">这里放文字9</div>
-              <div class="splitter"></div>
-              <div class="splitter-label">这里放文字10</div>
-              <div class="splitter"></div>
           </div>
-
-
-          <!--<div class="save-row">-->
-          <!-- 存档条目内容 -->
-          <!--<div class="save-info">...</div>-->
-          <!-- 标尺 -->
-          <!--<div class="typewriter-ruler">
-            <div class="ruler-left"></div>
-            <div class="ruler-right"></div>
-        </div>
-    </div>-->
       </div>
   </body>
 </html>

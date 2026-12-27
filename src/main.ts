@@ -11,6 +11,9 @@ interface EntryInfo {
   is_dir: boolean;
   size: number;
 }
+const window_size = 8;
+let window_left = 0;
+let window_right = window_left + window_size - 1;
 interface Listing {
   current: string;
   parent: string | null;
@@ -18,73 +21,94 @@ interface Listing {
 }
 //const pathEl = document.getElementById("path")!;
 //const listEl = document.getElementById("list")!;
+let itemIndex = 0;
 let selectedIndex = 0;
-
-
-//let terminalReady = false;
-//let syncingFromTerminal = false;
-// 点击文件夹进入
-//listEl.addEventListener("click", (e) => {
-//  const li = (e.target as HTMLElement).closest("li");
-//  if (!li || !li.dataset.path) return;
-
-  // 同步选中索引
-//  const items = Array.from(listEl.querySelectorAll("li"));
-//  selectedIndex = items.indexOf(li as HTMLLIElement);
-//  updateSelection();
-
-//  if (li.dataset.dir !== "true") return;
-//  void render(li.dataset.path);
-//});
-
-//listEl.addEventListener("keydown", (e) => {
-//  const items = listEl.querySelectorAll("li");
-//  if (items.length === 0) return;
-
-//  if (e.key === "ArrowDown") {
-//    e.preventDefault();
-//    selectedIndex = Math.min(selectedIndex + 1, items.length - 1);
-//    updateSelection();
-//  } else if (e.key === "ArrowUp") {
-//    e.preventDefault();
-//    selectedIndex = Math.max(selectedIndex - 1, 0);
-//    updateSelection();
-//  } else if (e.key === "Home") {
-//    e.preventDefault();
-//    selectedIndex = 0;
-//    updateSelection();
-//  } else if (e.key === "End") {
-//    e.preventDefault();
-//    selectedIndex = items.length - 1;
-//    updateSelection();
-//  } else if (e.key === "Enter") {
-//    e.preventDefault();
-//    const li = items[selectedIndex] as HTMLElement;
-//    if (li?.dataset.dir === "true" && li.dataset.path) {
-//      void render(li.dataset.path);
-//    }
-//  } else if (e.key === "Escape") {
-//    e.preventDefault();
-//    if (currentParent) void render(currentParent);
-//  } else if (e.altKey && e.key === "ArrowUp") {
-//    e.preventDefault();
-//    if (currentParent) void render(currentParent);
-//  }
-//});
-
+let size = 0;
+const img = document.querySelector('.test_gear_img');
+let imgx = 0;
+let imgy = 20;
+const step = 148;
 let startupDir = "";
 let currentParent: string | null = null;
 let currentPath = "";
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowUp') {
+      if(itemIndex == window_left){
+        if(window_left == 0){
+            
+        }else{
+            // window整体向上移动
+            // selectedIndex不变
+            // itemIndex - 1
+            window_left -= 1;
+            window_right -= 1;
+            itemIndex -= 1;
+        }
+      }else{
+        // 此时selectedIndex - 1;  
+        itemIndex -= 1;
+        selectedIndex -= 1;
+        imgy -= step;
+      }
+      console.log("itemIndex = ",itemIndex);
+      console.log("windowLeft = ",window_left);
+      console.log("windowRight = ",window_right);
+      console.log("selectIndex = ",selectedIndex);
+      // 渲染数据到Splitter中
+      render(startupDir,window_left,window_right);
+      // 控制chosen_gear的位置
+      img.style.transform = `scale(1) translate(${imgx}px, ${imgy}px)`;
+  }
+  if (e.key === 'ArrowDown') {
+      if(itemIndex == window_right){
+        if(window_right == size-1){
+            // 不变
+        }else{
+            // window整体向下移动
+            // selectedIndex不变
+            // itemIndex + 1
+            window_left += 1;
+            window_right += 1;
+            itemIndex += 1;
+        }  
+      }else{
+        // itemIndex 正常 + 1
+        itemIndex += 1;
+        selectedIndex += 1;
+        imgy+= step;
+      }
+      console.log("itemIndex = ",itemIndex);
+      console.log("windowLeft = ",window_left);
+      console.log("windowRight = ",window_right);
+      console.log("selectIndex = ",selectedIndex);
+      // 渲染数据到Splitter中
+      render(startupDir,window_left,window_right);
+      // 控制chosen_gear的位置
+      img.style.transform = `scale(1) translate(${imgx}px, ${imgy}px)`;
+  }
+  
+});
+
+
+let listing: Listing | null = null;
 console.log("test");
 try {
   startupDir = await invoke<string>("get_startup_dir");
+  listing = await invoke<Listing>("list_dir", { path: startupDir});
+  currentParent = listing.parent;
+  currentPath = listing.current;
+  size = listing.entries.length;
+  console.log("size =", size);
   console.log("启动目录：", startupDir);
 } catch (err) {
   console.error("获取启动目录失败：", err);
 }
-void render(startupDir);
+void render(startupDir,window_left,window_right);
+
+
 // 让第一项被选中
-renderSplitterLabels();
+//renderSplitterLabels();
 
 
 function renderSplitterLabels() {
@@ -131,34 +155,14 @@ function escapeHtml(s: string): string {
 }
 
 
-async function render(path?: string | null) {
+async function render(path?: string | null,left = 0, right?: number) {
   try {
-    const listing = await invoke<Listing>("list_dir", { path: path ?? null });
-    currentParent = listing.parent;
-    currentPath = listing.current;
     const labels = document.querySelectorAll<HTMLElement>(".splitter-label");
-    for (let i = 0; i < labels.length; i++) {
-      labels[i].textContent = listing.entries[i]?.name ?? "";
+    let k = 0;
+    for (let i = left; i <= right; i++) {
+      labels[k].textContent = listing.entries[i]?.name ?? "";
+      ++k;
     }
-    //pathEl.textContent = listing.current;
-    //listEl.innerHTML = "";
-    //for (const entry of listing.entries) {
-    //  const li = document.createElement("li");
-    //  li.dataset.path = entry.path;
-    //  li.dataset.dir = String(entry.is_dir);
-    //  li.innerHTML = `
-    //    <span class="icon">${entry.is_dir ? "📁" : "📄"}</span>
-    //    <span class="name">${escapeHtml(entry.name)}</span>
-    //    <span class="size">${entry.is_dir ? "" : formatSize(entry.size)}</span>
-    //  `;
-    //  listEl.appendChild(li);
-    //}
-    //selectedIndex = 0;
-    //updateSelection();
-    //if (terminalReady && !syncingFromTerminal) {
-    //  const escaped = listing.current.replace(/'/g, "''");
-    //  await invoke("write_to_pty", { data: `cd '${escaped}'\r` });
-    //}
   } catch (e) {
     console.error(`读取目录失败（请求路径: ${path ?? "(null)"}）:`, e);
     alert(`读取目录失败：${e}\n请求路径：${path ?? "(null)"}`);
