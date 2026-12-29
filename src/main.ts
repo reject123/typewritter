@@ -31,64 +31,214 @@ const step = 148;
 let startupDir = "";
 let currentParent: string | null = null;
 let currentPath = "";
+let keyHoldTimer: ReturnType<typeof setTimeout> | null = null;
+const HOLD_INTERVAL = 500; // 长按之后每一步间隔，单位 ms，调大就更慢
+let isHolding = false;
+//console.log("height = " + window.innerHeight);
+// 视窗的top和bottom
+let gui_left = 0;
+let gui_right = window.innerHeight;
+const p1 = 1100;
+const p2 = 1880;
+const head = document.getElementById('head');
+const body = document.getElementById('body');
+const bg1 = "top.png";
+const bg2 = "joint.png";
+const bg1h = 1100;
+const bg2h = 1880;
+const width = 1602;
+const gui_delta = 148;
+// 在1440高下，window.innerHeight = 1377
+function placeViewPort(gui_left: number, gui_right: number){
+    if(gui_left<p1){
+        // 此时窗口的gui_left 一定位于 [0,p1)
+        // 窗口的gui_right 一定位于(p1,p1+p2)
+        // 则[gui_left,1100]用图片1的下面部分表示,对应窗口的[0,1100-gui_left]
+        // [1100,gui_right]用图片2的上面部分表示[1100-gui_left,gui_right-gui_left]
+       
+        // 设置head
+        console.log("less than p1");
+        head.style.width = `${width}px`;
+        head.style.height = `${p1-gui_left}px`;
+
+        head.style.backgroundImage = `url(${bg1})`;
+        head.style.backgroundSize = `${width}px ${bg1h}px`;
+        head.style.backgroundPosition = `0px ${-gui_left}px`;
+
+
+        // 设置body
+        body.style.width = `${width}px`;
+        body.style.height = `${gui_right-p1}px`;
+
+        body.style.backgroundImage = `url(${bg2})`;
+        body.style.backgroundSize = `${width}px ${bg2h}px`;
+        body.style.backgroundPosition = `0px 0px`;
+    }else{
+        let k = Math.floor((gui_left - p1) / p2);
+        let km = Math.floor((gui_left - p1) / p2);
+        if(k==km){
+            // 则此时[gui_left,gui_right]位于[p1+kp2,p1+(k+1)p2]之间
+            let dist = gui_left -(p1+k*p2);
+            // 把body隐藏,只设置head的图片
+            body.style.display = "none";
+            
+            // 设置head
+            head.style.width = `${width}px`;
+            head.style.height = `${gui_right-gui_left}px`;
+            head.style.backgroundImage = `url(${bg2})`;
+            head.style.backgroundSize = `${width}px ${bg2h}px`;
+            head.style.backgroundPosition = `0px ${-dist}px`;
+        }else{
+            // 测试窗口分为[gui_left,p1+k*p2]和[p1+k*p2,gui_right]
+            // 前者用bg2的后半部分表示，后者用bg2的前半部分表示
+            head.style.width = `${width}px`;
+            head.style.height = `${p1+k*p2-gui_left}px`;
+            head.style.backgroundImage = `url(${bg2})`;
+            head.style.backgroundSize = `${width}px ${bg2h}px`;
+            head.style.backgroundPosition = `0px ${-(p2-(p1+k*p2-gui_left))}px`;
+
+            //
+            body.style.width = `${width}px`;
+            body.style.height = `${gui_right-p1-k*p2}px`;
+            body.style.backgroundImage = `url(${bg2})`;
+            body.style.backgroundSize = `${width}px ${bg2h}px`;
+            body.style.backgroundPosition = `0px 0px`;
+        }
+    }
+}
+placeViewPort(gui_left,gui_right);
+
+function handleArrowUp() {
+  if (itemIndex === window_left) {
+    if (window_left !== 0) {
+      window_left -= 1;
+      window_right -= 1;
+      itemIndex -= 1;
+
+      gui_left -= gui_delta;
+      gui_right -= gui_delta;
+    }
+  } else {
+    itemIndex -= 1;
+    selectedIndex -= 1;
+    imgy -= step;
+  }
+  render(startupDir, window_left, window_right);
+  img.style.transform = `scale(1) translate(${imgx}px, ${imgy}px)`;
+  placeViewPort(gui_left,gui_right);
+}
+
+function handleArrowDown() {
+  if (itemIndex === window_right) {
+    if (window_right !== size - 1) {
+      window_left += 1;
+      window_right += 1;
+      itemIndex += 1;
+
+      gui_left += gui_delta;
+      gui_right += gui_delta;
+    }
+  } else {
+    itemIndex += 1;
+    selectedIndex += 1;
+    imgy += step;
+  }
+  render(startupDir, window_left, window_right);
+  img.style.transform = `scale(1) translate(${imgx}px, ${imgy}px)`;
+    placeViewPort(gui_left,gui_right);
+}
 
 document.addEventListener('keydown', (e) => {
+  // 如果已经是按住状态，不立即响应，交给定时器
+  if (isHolding) return;
+
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+
+  isHolding = true;
+
   if (e.key === 'ArrowUp') {
-      if(itemIndex == window_left){
-        if(window_left == 0){
-            
-        }else{
-            // window整体向上移动
-            // selectedIndex不变
-            // itemIndex - 1
-            window_left -= 1;
-            window_right -= 1;
-            itemIndex -= 1;
-        }
-      }else{
-        // 此时selectedIndex - 1;  
-        itemIndex -= 1;
-        selectedIndex -= 1;
-        imgy -= step;
-      }
-      console.log("itemIndex = ",itemIndex);
-      console.log("windowLeft = ",window_left);
-      console.log("windowRight = ",window_right);
-      console.log("selectIndex = ",selectedIndex);
-      // 渲染数据到Splitter中
-      render(startupDir,window_left,window_right);
-      // 控制chosen_gear的位置
-      img.style.transform = `scale(1) translate(${imgx}px, ${imgy}px)`;
+    handleArrowUp();
+  } else if (e.key === 'ArrowDown') {
+    handleArrowDown();
   }
-  if (e.key === 'ArrowDown') {
-      if(itemIndex == window_right){
-        if(window_right == size-1){
-            // 不变
-        }else{
-            // window整体向下移动
-            // selectedIndex不变
-            // itemIndex + 1
-            window_left += 1;
-            window_right += 1;
-            itemIndex += 1;
-        }  
-      }else{
-        // itemIndex 正常 + 1
-        itemIndex += 1;
-        selectedIndex += 1;
-        imgy+= step;
-      }
-      console.log("itemIndex = ",itemIndex);
-      console.log("windowLeft = ",window_left);
-      console.log("windowRight = ",window_right);
-      console.log("selectIndex = ",selectedIndex);
-      // 渲染数据到Splitter中
-      render(startupDir,window_left,window_right);
-      // 控制chosen_gear的位置
-      img.style.transform = `scale(1) translate(${imgx}px, ${imgy}px)`;
-  }
-  
+
+  // 开启长按步进定时器
+  keyHoldTimer = setInterval(() => {
+    if (e.key === 'ArrowUp') {
+      handleArrowUp();
+    } else if (e.key === 'ArrowDown') {
+      handleArrowDown();
+    }
+  }, HOLD_INTERVAL);
 });
+
+document.addEventListener('keyup', (e) => {
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    isHolding = false;
+    if (keyHoldTimer) {
+      clearInterval(keyHoldTimer);
+      keyHoldTimer = null;
+    }
+  }
+});
+
+//document.addEventListener('keydown', (e) => {
+//  if (e.key === 'ArrowUp') {
+//      if(itemIndex == window_left){
+//        if(window_left == 0){
+//            
+//        }else{
+//            // window整体向上移动
+//            // selectedIndex不变
+//            // itemIndex - 1
+//            window_left -= 1;
+//            window_right -= 1;
+//            itemIndex -= 1;
+//        }
+//      }else{
+//        // 此时selectedIndex - 1;  
+//        itemIndex -= 1;
+//        selectedIndex -= 1;
+//        imgy -= step;
+//      }
+//      console.log("itemIndex = ",itemIndex);
+//      console.log("windowLeft = ",window_left);
+//      console.log("windowRight = ",window_right);
+//      console.log("selectIndex = ",selectedIndex);
+//      // 渲染数据到Splitter中
+//      render(startupDir,window_left,window_right);
+//      // 控制chosen_gear的位置
+//      img.style.transform = `scale(1) translate(${imgx}px, ${imgy}px)`;
+//  }
+//  if (e.key === 'ArrowDown') {
+//      if(itemIndex == window_right){
+//        if(window_right == size-1){
+//            // 不变
+//        }else{
+//            // window整体向下移动
+//            // selectedIndex不变
+//            // itemIndex + 1
+//           window_left += 1;
+//            window_right += 1;
+//            itemIndex += 1;
+//        }  
+//      }else{
+//        // itemIndex 正常 + 1
+//        itemIndex += 1;
+//        selectedIndex += 1;
+//        imgy+= step;
+//      }
+//      console.log("itemIndex = ",itemIndex);
+//      console.log("windowLeft = ",window_left);
+//      console.log("windowRight = ",window_right);
+//      console.log("selectIndex = ",selectedIndex);
+//      // 渲染数据到Splitter中
+//      render(startupDir,window_left,window_right);
+//      // 控制chosen_gear的位置
+//      img.style.transform = `scale(1) translate(${imgx}px, ${imgy}px)`;
+//  }
+//  
+//});
 
 
 let listing: Listing | null = null;
@@ -247,3 +397,5 @@ async function initTerminal() {
  //   }
 //  }
 //});
+
+
