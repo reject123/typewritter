@@ -1,18 +1,27 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
+<head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TypeWritter 文件管理器</title>
     <style>
+        @font-face {
+            font-display: swap;
+            font-family: "Courier Prime";
+            font-style: normal;
+            font-weight: 400;
+            src: url("/fonts/courier-prime-v11-latin-regular.woff2") format("woff2");
+        }
+
         html {
             margin: 0;
             height: 100%;
             color: #ddd;
-            font-family: Consolas, "Courier New", monospace;
+            font-family: "Courier Prime", "Special Elite", "Courier New", Courier, "Songti SC", "Noto Serif SC", "Source Han Serif SC", monospace;
             background-color: #121210 !important;
             overflow: clip;
         }
+
         #app {
             display: flex;
             flex-direction: column;
@@ -21,10 +30,11 @@
             width: 1602px;
             height: 100vh;
         }
+
         #beneath {
             position: relative;
-
         }
+
         #head {
             background: url("/top.png") no-repeat center;
             overflow: hidden;
@@ -37,10 +47,10 @@
         /*#top {
             position: absolute;
             inset: 0;*/ /* 撑满父容器 #app */
-            /*background: url("/splitter.png") no-repeat center;
+        /*background: url("/splitter.png") no-repeat center;
             background-size: 90%;
             z-index: 3;*/ /* 高于底层背景，低于 cmdbar 的 10 */
-            /*pointer-events: none;*/ /* 可选：让图片不挡住鼠标点击列表、输入框 */
+        /*pointer-events: none;*/ /* 可选：让图片不挡住鼠标点击列表、输入框 */
         /*}*/
         /*            flex: 1;
             display: flex;
@@ -56,86 +66,101 @@
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
-/*            background-color:saddlebrown*/
+            /*            background-color:saddlebrown*/
             /*gap: 80px;*/ /* 两张图之间的间距，按需改 */
         }
+
         .splitter {
             background: url("/splitter.png") no-repeat center;
             background-size: 90%; /* 按你想要的缩放调整 */
             height: 43px; /* 单张 splitter 的高度 */
-/*            background-color:yellow;*/
+            /*            background-color:yellow;*/
         }
-      #toolbar {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 8px 12px;
-        border-bottom: 1px solid #333;
-        flex-shrink: 0;
-      }
-      #path {
-        font-size: 13px;
-        color: #8ab4f8;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      #list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        overflow-y: auto;
-        flex: 1;
-      }
-      #terminal {
-      height: 240px;
-      flex-shrink: 0;
-      border-top: 1px solid #333;
-      padding: 4px 8px;
-      box-sizing: border-box;
-      }
-      #list li {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 6px 12px;
-        border-bottom: 1px solid #262626;
-      }
-      #list li[data-dir="true"] {
-        cursor: pointer;
-      }
-      #list li:hover {
-        background: #2a2a2a;
-      }
-      #list:focus{
-	outline: none;
-      }
-      #list li.selected{
-	background: #2a4a6a;
-      }
-      .icon {
-        width: 20px;
-        text-align: center;
-      }
-      .name {
-        flex: 1;
-      }
-      .size {
-        color: #888;
-        font-size: 12px;
-      }
+
+        #toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+            border-bottom: 1px solid #333;
+            flex-shrink: 0;
+        }
+
+        #path {
+            font-size: 13px;
+            color: #8ab4f8;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        #list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        #terminal {
+            height: 240px;
+            flex-shrink: 0;
+            border-top: 1px solid #333;
+            padding: 4px 8px;
+            box-sizing: border-box;
+        }
+
+        #list li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-bottom: 1px solid #262626;
+        }
+
+            #list li[data-dir="true"] {
+                cursor: pointer;
+            }
+
+            #list li:hover {
+                background: #2a2a2a;
+            }
+
+        #list:focus {
+            outline: none;
+        }
+
+        #list li.selected {
+            background: #2a4a6a;
+        }
+
+        .icon {
+            width: 20px;
+            text-align: center;
+        }
+
+        .name {
+            flex: 1;
+        }
+
+        .size {
+            color: #888;
+            font-size: 12px;
+        }
+
         .splitter-label {
             height: 105px; /* 统一控制所有 label 的高度，就是两条分割线之间的距离 */
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #fff;
+            color: #000;
             pointer-events: auto;
             /*background-color:green*/
         }
+
         #cmdbar {
             position: absolute;
-            left: 0;
+            left: 50px;
             right: 0;
             bottom: 1ch; /* 底边贴窗口底部 */
             z-index: 10; /* 压在图片/背景之上 */
@@ -159,6 +184,7 @@
             color: #000;
             font: inherit;
         }
+
         .splitter-label.selected {
             background: #2a4a6a;
             color: white;
@@ -180,6 +206,7 @@
             /* 在这里调齿轮整体位置：left 向右、top 向下 */
             z-index: 4;
         }
+
         .test_gear_img {
             display: block;
             max-width: 100%;
@@ -189,7 +216,10 @@
         }
     </style>
     <script type="module" src="/src/main.ts" defer></script>
-  </head>
+    <!--<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">-->
+</head>
 
   <body>
       <div id="app">
